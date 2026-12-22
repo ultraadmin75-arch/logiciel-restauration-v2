@@ -1,10 +1,12 @@
-# Logiciel restauration
+# Logiciel restauration V2
+
+La version de travail du **design**. Les fonctions continuent d'avancer dans la [V1](https://github.com/ultraadmin75-arch/logiciel-restauration).
 
 Le premier logiciel de la gamme : la gestion complète d'un restaurant, de la caisse à la marge. Il est construit sur un **châssis** commun à toutes les niches et sur des **modules** réutilisables.
 
 ## Voir le prototype
 
-- **En ligne :** https://ultraadmin75-arch.github.io/logiciel-restauration/ 
+- **En ligne :** https://ultraadmin75-arch.github.io/logiciel-restauration-v2/ 
 - **En local :** télécharger `index.html` et l'ouvrir dans un navigateur.
 
 Le restaurant « Le Comptoir du Port » et toutes ses données sont des exemples. En haut de l'écran, **« Voir comme »** fait passer de l'espace du patron à chaque appareil : caisses, écran cuisine, tablette réserve, écran de salle.
@@ -26,12 +28,13 @@ Les données restent dans le navigateur de chacun. Le bouton « Réinitialiser �
 
 ## La carte des modules
 
-https://ultraadmin75-arch.github.io/logiciel-restauration/carte.html : les 7 mondes, l'écran commun, le parcours de connexion, la bibliothèque des fiches et les écrans qui les utilisent.
+https://ultraadmin75-arch.github.io/logiciel-restauration-v2/carte.html : les 7 mondes, l'écran commun, le parcours de connexion, la bibliothèque des fiches et les écrans qui les utilisent.
 
 ## Les documents
 
 | Document | Contenu |
 |---|---|
+| [docs/design.md](docs/design.md) | Les règles visuelles : couleurs, menus par format, vocabulaire |
 | [docs/chassis.md](docs/chassis.md) | Les règles communes à tous les logiciels : châssis, gabarit des modules, accès, caisse, chaîne de données |
 | [docs/architecture-restaurant.md](docs/architecture-restaurant.md) | L'inventaire complet du logiciel restaurant : 15 familles, 76 blocs, inspirés de plus de 40 éditeurs |
 | [docs/offre.md](docs/offre.md) | La structure de l’offre : abonnement mensuel et frais de mise en place |

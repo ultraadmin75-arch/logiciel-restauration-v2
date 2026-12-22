@@ -11,13 +11,13 @@ CHECK = r"""
  const scrollers=e=>{let p=e.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowX;if(o==='auto'||o==='scroll'||o==='hidden'||o==='clip')return p;p=p.parentElement}return null};
  for(const e of document.querySelectorAll('#app *, #modal *, #demo *')){
   if(!vis(e))continue;const cs=getComputedStyle(e);
-  // texte qui déborde de sa propre boîte
-  if(['visible'].includes(cs.overflowX)&&e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&!['TABLE','TBODY','THEAD','TR','svg','path','rect','circle','SELECT'].includes(e.tagName)&&(e.children.length===0||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))&&!e.closest('.scroll')) out.push('DÉBORDE '+name(e)+' '+e.scrollWidth+'>'+e.clientWidth);
+  // texte qui déborde de sa propre boîte (l'onglet actif est exempté : ses arrondis dépassent exprès de 13 px)
+  if(['visible'].includes(cs.overflowX)&&e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&!['TABLE','TBODY','THEAD','TR','svg','path','rect','circle','SELECT'].includes(e.tagName)&&(e.children.length===0||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))&&!e.closest('.scroll')&&!e.matches('.tb button.on')) out.push('DÉBORDE '+name(e)+' '+e.scrollWidth+'>'+e.clientWidth);
   // élément qui sort de l'écran sans zone de défilement
   const r=e.getBoundingClientRect();if((r.right>vw+1||r.left<-1)&&!scrollers(e)&&!e.closest('.cols')) out.push('HORS ÉCRAN '+name(e)+' right='+Math.round(r.right));
  }
  // frères qui se superposent dans les conteneurs flex et grid
- for(const c of document.querySelectorAll('#app *, #modal *, #demo')){const cs=getComputedStyle(c);if(!/flex|grid/.test(cs.display)||c.classList.contains('cols')||c.classList.contains('col'))continue;
+ for(const c of document.querySelectorAll('#app *, #modal *, #demo')){const cs=getComputedStyle(c);if(!/flex|grid/.test(cs.display)||c.classList.contains('cols')||c.classList.contains('col')||c.classList.contains('pile'))continue; // .pile : dossiers qui se chevauchent exprès
   const ch=[...c.children].filter(x=>vis(x)&&!['absolute','fixed'].includes(getComputedStyle(x).position));
   for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++){const a=ch[i].getBoundingClientRect(),b=ch[j].getBoundingClientRect();const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(ox>2&&oy>2)out.push('SUPERPOSÉS '+name(ch[i])+' / '+name(ch[j]))}}
  return [...new Set(out)];
@@ -90,7 +90,7 @@ async def main():
                 S.append((f'poste {dv} {u}',list(acts)))
         S.append(('poste tab1 choix module',[('s','[data-c=sim]','tab1')]))
         S.append(('poste tab1 hugo fiches',[('s','[data-c=sim]','tab1'),('c','[data-a=dmod][data-x=achats]'),('c','[data-a=uPick][data-x=hugo]'),('p','5555'),('c','[data-a=devFiches]'),('c','tr.cl[data-a=fiche]')]))
-        for w in [360,768,1280]:
+        for w in [360,768,1180,1280]:
             for label,acts in S:
                 pg=await b.new_page(viewport={'width':w,'height':900})
                 await pg.goto(FILE);await pg.wait_for_timeout(250)
@@ -99,5 +99,5 @@ async def main():
                 await pg.close()
         await b.close()
     print(json.dumps(res,ensure_ascii=False,indent=1))
-    print('ÉCRANS CONTRÔLÉS',len(S)*3,'· AVEC PROBLÈME',len(res),file=sys.stderr)
+    print('ÉCRANS CONTRÔLÉS',len(S)*4,'· AVEC PROBLÈME',len(res),file=sys.stderr)
 asyncio.run(main())
