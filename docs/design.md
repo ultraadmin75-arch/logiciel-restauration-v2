@@ -48,6 +48,10 @@ Une phrase de tendance, les cinq chiffres clés, les graphiques, toutes les tâc
 | Tableau de bord | Suivi |
 | Interfaces | Outils |
 
+## Les listes de courses
+
+Une ligne par produit : flèches, nom, croix, stock, colis, prix. Pas de titre de groupe : l'appli range seule. Les actions restent en bas de l'écran.
+
 ## Dans le code
 
 Le design est dans le dernier bloc `<style>` de `index.html`. `carte.html` garde l'ancien style.

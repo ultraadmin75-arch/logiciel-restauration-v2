@@ -18,7 +18,7 @@ CHECK = r"""
  }
  // frères qui se superposent dans les conteneurs flex et grid
  for(const c of document.querySelectorAll('#app *, #modal *, #demo')){const cs=getComputedStyle(c);if(!/flex|grid/.test(cs.display)||c.classList.contains('cols')||c.classList.contains('col')||c.classList.contains('pile'))continue; // .pile : dossiers qui se chevauchent exprès
-  const ch=[...c.children].filter(x=>vis(x)&&!['absolute','fixed'].includes(getComputedStyle(x).position));
+  const ch=[...c.children].filter(x=>vis(x)&&!['absolute','fixed','sticky'].includes(getComputedStyle(x).position));
   for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++){const a=ch[i].getBoundingClientRect(),b=ch[j].getBoundingClientRect();const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(ox>2&&oy>2)out.push('SUPERPOSÉS '+name(ch[i])+' / '+name(ch[j]))}}
  return [...new Set(out)];
 }"""
@@ -40,6 +40,7 @@ async def main():
         pg0=await b.new_page();await pg0.goto(FILE);await pg0.wait_for_timeout(500)
         # liste des écrans à visiter
         S=[]
+        LI=[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=achats]'),('c','[data-a=mt][data-x=interfaces]'),('c','.tool[data-x="achats.li1"]')]
         for t in ['home','modules','fiches','compte']: S.append((f'admin/{t}',[('c',f'[data-a=nav][data-x={t}]')]))
         mods=['caisse','cuisine','carte','achats','equipe']
         S.append(('module clients (à découvrir)',[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=fidelite]')]))
@@ -69,6 +70,7 @@ async def main():
              ('modale envoyer la commande',[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=achats]'),('c','[data-a=mt][data-x=interfaces]'),('c','.tool[data-x="achats.li1"]'),('c','[data-a=ldGen]'),('c','[data-a=oStart]')]),
              ('modale e-mails préparés',[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=achats]'),('c','[data-a=mt][data-x=interfaces]'),('c','.tool[data-x="achats.li1"]'),('c','[data-a=ldGen]'),('c','[data-a=oStart]'),('c','[data-a=oGo]')]),
              ('liste ouverte en magasin',[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=achats]'),('c','[data-a=mt][data-x=interfaces]'),('c','.tool[data-x="achats.de1"]'),('c','[data-a=lOpen]')]),
+             *[(f'liste {n}',LI+x) for n,x in [('manuelle, première fois',[('c','[data-a=ldMan]')]),('manuelle',[('c','[data-a=ldMan]'),('c','[data-a=lPok]')]),('automatique',[('c','[data-a=ldGen]'),('c','[data-a=lPok]')]),('ajout de produit',[('c','[data-a=ldMan]'),('c','[data-a=lNa]')]),('fiche incomplète',[('c','[data-a=ldMan]'),('c','[data-a=lNa]'),('s','#lnom','Basilic frais'),('c','[data-a=lFic]')]),('produit sans fiche',[('c','[data-a=ldMan]'),('c','[data-a=lNa]'),('s','#lnom','Basilic frais'),('c','[data-a=lNow]')]),('anciennes',[('c','[data-a=lBack][data-x=anc]')]),('ancienne à supprimer',[('c','[data-a=lBack][data-x=anc]'),('c','[data-a=aAsk]')]),('reprise',[('c','[data-a=lBack][data-x=anc]'),('c','[data-a=aUse]')]),('reprise en magasin',[('c','[data-a=lBack][data-x=anc]'),('c','[data-a=aUse]'),('c','[data-a=ldShop]'),('c','[data-a=lPok]')]),('grosse soirée en magasin',[('c','[data-a=lBack][data-x=anc]'),('c','.lan:nth-child(2) [data-a=aUse]'),('c','[data-a=ldShop]')])]],
              ('fiche fournisseur',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=fsr]'),('c','tr.cl[data-a=fiche]')]),
              ('site fidélité',[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=carte]'),('c','[data-a=mt][data-x=interfaces]'),('c','.tool[data-x="carte.site1"]'),('c','[data-a=siteTab][data-x=fid]')]),
              ('site roue',[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=carte]'),('c','[data-a=mt][data-x=interfaces]'),('c','.tool[data-x="carte.site1"]'),('c','[data-a=siteTab][data-x=roue]')]),

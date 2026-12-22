@@ -24,7 +24,7 @@ Codes de démo :
 | Julie | Cuisinière | 4444 |
 | Hugo | Commis | 5555 |
 
-Les données restent dans le navigateur de chacun. Le bouton « Réinitialiser » remet la démo à zéro.
+L’ordre des listes de courses, les anciennes listes et les produits ajoutés restent dans le navigateur de chacun. Le reste repart de zéro au rechargement. Le bouton « Réinitialiser » efface tout.
 
 ## La carte des modules
 
