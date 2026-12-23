@@ -51,7 +51,7 @@ async def main():
         tools=['caisse.pos1','caisse.ti1','caisse.tk1','caisse.pl1','cuisine.kds1i','cuisine.pe1','cuisine.ft1','cuisine.hc1','carte.edit1','carte.board1','carte.borne1','carte.cc1','carte.site1','achats.ur1','achats.ig1','achats.li1','achats.inv1','achats.de1','equipe.st1','equipe.dr1','equipe.ap1','equipe.pg1','equipe.jo1']
         for t in tools: S.append((f'outil {t}',[('c','[data-a=nav][data-x=modules]'),('c',f'[data-a=mod][data-x={t.split(".")[0]}]'),('c','[data-a=mt][data-x=interfaces]'),('c',f'.tool[data-x="{t}"]')]))
         # fiches : chaque type, chaque onglet
-        for ft,tabs in [(x,['info','format','prix','stock','hygiene','stat']) for x in ('ing','plat','fourn')]+[('menu',['info','format','prix','hygiene','stat']),('fsr',['info','prix','stat']),('dep',['info']),('client',['info','stat'])]:
+        for ft,tabs in [(x,['info','format','prix','stock','hygiene','stat']) for x in ('ing','plat','fourn','menu','fsr','client','dep')]:
             for tb in tabs: S.append((f'fiche {ft}/{tb}',[('c','[data-a=nav][data-x=fiches]'),('c',f'[data-a=ft][data-x={ft}]'),('c','tr.cl[data-a=fiche]'),('c',f'[data-a=ftab][data-x={tb}]')]))
         # modales
         S+= [('modale déléguer',[('c','[data-a=nav][data-x=home]'),('c','[data-a=deleg]'),('c','[data-a=dgTo][data-x=dash]')]),
@@ -63,9 +63,11 @@ async def main():
              ('fiche personnel',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=perso]'),('c','tr.cl[data-a=fiche]')]),
              ('fiche appareil',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=app]'),('c','tr.cl[data-a=fiche]')]),
              ('tableau des cartes',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=tab4]')]),
-             ('fiche fourniture dépliée',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=fourn]'),('c','tr.cl[data-x="fourn|boite"]'),('c','[data-a=dt4][data-x*=":Type de zone"]'),('c','[data-a=ftab][data-x=stat]'),('c','[data-a=dt4][data-x*=":Historique des entrées"]'),('c','#modal .k4i')]),
-             ('fiche ventes et marges dépliées',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=plat]'),('c','tr.cl[data-x="plat|burger"]'),('c','[data-a=ftab][data-x=prix]'),('c','[data-a=dt4][data-x*=":Tous les prix"]')]),
+             ('fiche fourniture dépliée',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=fourn]'),('c','tr.cl[data-x="fourn|boite"]'),('c','[data-a=dt4][data-x*=":Type de zone"]'),('c','[data-a=ftab][data-x=prix]'),('c','[data-a=dt4][data-x*=":Historique des entrées"]'),('c','#modal .k4i')]),
+             ('fiche ventes et marges dépliées',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=plat]'),('c','tr.cl[data-x="plat|burger"]'),('c','[data-a=ftab][data-x=stat]'),('c','[data-a=dt4][data-x*=":Tous les prix"]')]),
              ('modale réserve à zéro',[('c','[data-a=nav][data-x=fiches]'),('c','tr.cl[data-x="ing|coca"]'),('c','[data-a=ftab][data-x=stock]'),('c','[data-a=rz4]')]),
+             ('modale ajouter une carte',[('c','[data-a=nav][data-x=fiches]'),('c','tr.cl[data-a=fiche]'),('c','[data-a=ftab][data-x=hygiene]'),('c','[data-a=cartN]')]),
+             ('modale renommer une carte',[('c','[data-a=nav][data-x=fiches]'),('c','tr.cl[data-a=fiche]'),('c','[data-a=nomC]')]),
              ('modale paramétrage',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ftParam]')]),
              ('modale réclamation',[('c','[data-a=nav][data-x=home]'),('c','[data-a=reclMail]')]),
              ('modale encaisser',[('c','[data-a=nav][data-x=modules]'),('c','[data-a=mod][data-x=caisse]'),('c','[data-a=mt][data-x=interfaces]'),('c','.tool[data-x="caisse.pos1"]'),('c','[data-a=posAdd]'),('c','[data-a=posPay]')]),

@@ -1,0 +1,20 @@
+# Retour de l'associé — 23 décembre 2026, 12 h 53 : 4 cartes par onglet
+
+Chemin : Base › Type de fiche › Fiche › Onglet › Carte › Caractéristiques.
+
+- [x] Une fiche ne contient que des cartes
+- [x] 4 cartes au plus par onglet ; les places libres se voient et se remplissent (« Ajouter une carte »)
+- [x] On nomme et on renomme une carte (toucher son nom)
+- [x] Le nom et la place sont les mêmes dans tous les types de fiche ; seul le contenu change
+- [x] Une carte vide ou désactivée garde sa place et le dit
+- [x] Tableau des cartes : 6 onglets de 4 places
+- [x] Noms, cartes et caractéristiques ajoutés gardés dans le navigateur, même après « Réinitialiser »
+
+## Rangement pour tenir dans 4 places
+
+- Info : Base, Type, Recette, Détails (coordonnées, accès, autres champs)
+- Format : Colis, Unité, Portion, Seuil et comptage
+- Prix : Prix d'achat, Type de vente, Prix de vente, Historiques
+- Stock : Stock actif, Zone du stock actif, Réserve, Zone de la réserve
+- Hygiène : Allergènes et DLC, Utilisation en cuisine, 2 places libres
+- Statistiques : Listes, Ventes, TVA et marges, 1 place libre

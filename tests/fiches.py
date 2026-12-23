@@ -42,7 +42,7 @@ async def main():
             return v
         async def champ(c,x):
             q=f'#modal [data-c="{c}"][data-x="{x}"]';await vers(q);return await pg.input_value(q)
-        toast=lambda:pg.inner_text('#toast');dans=lambda k:f'#modal .k4[data-k="{k}"]'
+        toast=lambda:pg.inner_text('#toast');dans=lambda k:f'#modal .k4:not(.k4mt)[data-k="{k}"]'
         async def carte(k): await vers(dans(k));return await pg.locator(dans(k)).count()
         async def txt(k): await vers(dans(k));return await pg.inner_text(dans(k))
         async def cap(n):
@@ -51,19 +51,18 @@ async def main():
         for t,i in [('ing','coca'),('ing','burrata'),('fourn','boite'),('fourn','vaisselle'),('plat','burger'),('menu','midi'),('fsr','Metro'),('dep','0'),('perso','lea'),('app','caisse1')]:
             await fiche(t,i)
             ong=await pg.evaluate("[...document.querySelectorAll('#modal .fts [data-a=ftab]')].map(b=>b.textContent)")
-            veut={'ing':['Info','Format','Prix','Stock','Hygiène','Statistiques'],'fourn':['Info','Format','Prix','Stock','Hygiène','Statistiques'],'plat':['Info','Format','Prix','Stock','Hygiène','Statistiques']}.get(t)
-            ok(f'{t} {i} : onglets {" · ".join(ong)}',(ong==veut if veut else set(ong)<={'Info','Format','Prix','Stock','Hygiène','Statistiques'}) and ouvert[-1]=='info',ong)
+            ok(f'{t} {i} : les six onglets',ong==['Info','Format','Prix','Stock','Hygiène','Statistiques'] and ouvert[-1]=='info',ong)
             vus={}
             for k in await pg.evaluate("[...document.querySelectorAll('#modal .fts [data-a=ftab]')].map(b=>b.dataset.x)"):
                 await c(f'#modal .fts [data-a=ftab][data-x={k}]')
-                r=await pg.evaluate("()=>{const k=[...document.querySelectorAll('#modal .k4')].map(k=>[k.dataset.k,[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent)]);return{k,hors:[...document.querySelectorAll('#modal .k4s>*')].filter(e=>!e.matches('.k4')).length}}")
+                r=await pg.evaluate("()=>{const k=[...document.querySelectorAll('#modal .k4')].map(k=>[k.dataset.k,[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent)]);return{k,hors:[...document.querySelectorAll('#modal .k4s>*')].filter(e=>!e.matches('.k4,.k4ad')).length}}")
                 vus[k]=[x[0] for x in r['k']]
-                if r['hors'] or any(len(x[1])>4 for x in r['k']): ok(f'{t}/{k} : 4 au plus, rien hors des cartes',False,r)
-            if (t,i)==('ing','coca'): ok('cartes rangées comme demandé',vus=={'info':['1','2'],'format':['3','4'],'prix':['6','7','8','18','15'],'stock':['9','22','10','11','12'],'hygiene':['13','14'],'stat':['15','16','17']},vus)
+                if len(r['k'])>4 or r['hors'] or any(len(x[1])>4 for x in r['k']): ok(f'{t}/{k} : 4 au plus, rien hors des cartes',False,r)
+            ok(f'{t} {i} : mêmes cartes, mêmes places, 4 par onglet au plus',vus=={'info':['1','2','19','23'],'format':['3','4','5','22'],'prix':['6','7','8','15'],'stock':['9','10','11','12'],'hygiene':['13','14'],'stat':['16','17','18']},vus)
             ok(f'{t} {i} : plus de ligne « écrans qui utilisent »','crans qui' not in await pg.inner_text('body'))
         await fiche('fourn','boite');bx0=float((await champ('stk4','boite|stock')).replace(',','.'))
         # i
-        await fiche('ing','coca');await c('#modal .k4[data-k="7"] .k4b .k4i');ok('le (i) explique la caractéristique',await pg.locator('.k4n').count()==1);await cap('info')
+        await fiche('ing','coca');await c('#modal .k4:not(.k4mt)[data-k="7"] .k4b .k4i');ok('le (i) explique la caractéristique',await pg.locator('.k4n').count()==1);await cap('info')
         # nom, famille à la volée
         await vers('#modal [data-x="fi~coca|fam"]');await pg.select_option('#modal [data-x="fi~coca|fam"]','__+');await pg.wait_for_timeout(90);await pg.fill('.k4la','Sodas');await pg.press('.k4la','Enter');await pg.wait_for_timeout(120);ok('nouvelle famille ajoutée depuis la liste',await champ('ls4','fi~coca|fam')=='Sodas')
         # colis, unité, portion
@@ -77,7 +76,7 @@ async def main():
         await met(('stk4','coca|res'),'5');await c('[data-a=zer4]');await c('[data-a=zAll][data-x=nsp]');await c('[data-a=zDo]');ok('mise à zéro : revient sur la fiche, réserve intacte',await champ('stk4','coca|stock')=='0' and await champ('stk4','coca|res')=='5')
         # historiques, Accueil
         await c('[data-a=dt4][data-x*=":Historique des pertes"]');ok('historique des pertes : motif visible','Régulation d’inventaire' in await txt(15));await met(('per4','h'),'dates','s');ok('période libre : deux dates',await pg.locator('[data-c=per4][type=date]').count()==2)
-        await c('#modal .k4[data-k="15"] [data-a=pin4]');await cap('historique')
+        await c('#modal .k4:not(.k4mt)[data-k="15"] [data-a=pin4]');await cap('historique')
         # prix par canal
         await c('[data-a=on4][data-x="p:coca|pu|0"]');await met(('pv4','p:coca|pve'),'3,50');await c('[data-a=dt4][data-x*=":Tous les prix"]');t=await txt(18);ok('marges par canal, TVA 5,5 % à emporter','5,5 %' in t and '3,50' in t and '10 %' in t,t);await cap('marges')
         await met(('pv4','p:coca|pve'),'0,50');ok('prix anormal signalé','vendu à perte' in await txt(8));await met(('pv4','p:coca|pve'),'3,50')
@@ -108,22 +107,35 @@ async def main():
         LU={'ing':[['Nom de l’ingrédient','Famille de l’ingrédient','Fournisseur ingrédient','Produit alimentaire'],['Type d’ingrédient','Type de forme à l’achat','Type de conservation','Degré d’alcool (%)'],['Quantité dans un colis','Colis en','Prix moyen payé pour 1 colis (€ HT)'],['Quantité dans une unité','Unité en','Utilisation en portion','Prix payé pour 1 unité (€ HT)'],['Prix payé pour ce colis (€ HT)','TVA à l’achat (%)','Historique prix achat','Valeur totale du stock actuel (€ HT)'],['Indépendante','Additionnelle','À emporter','Consommation différée'],['Prix unique','Prix de vente sur place (borne)','Prix de vente sur site','Prix de vente à emporter'],['Stock actif réel','Mise à zéro stock actif','Option stockage réserve','Stock réserve théorique'],['Allergènes','DLC interne','DLC externe','Affichage obligatoire pour client'],['Cuisson de l’ingrédient','Rappel des règles T°C de cuisson et/ou conservation'],['Période historique','Historique prix achat','Historique des entrées de stock','Historique des pertes'],['Liste des plats utilisant cet ingrédient','Liste des menus utilisant cet ingrédient'],['Période de vente','Statistiques de ventes de cet ingrédient']]}
         await fiche('ing','biere');k=[]
         for o in ['info','format','prix','stock','hygiene','stat']:
-            await c(f'#modal .fts [data-a=ftab][data-x={o}]');k+=await pg.evaluate("[...document.querySelectorAll('#modal .k4')].map(k=>[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent))")
+            await c(f'#modal .fts [data-a=ftab][data-x={o}]');k+=await pg.evaluate("[...document.querySelectorAll('#modal .k4:not(.k4mt)')].map(k=>[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent))")
         for x in LU['ing']: ok('carte « '+x[0]+' » conforme',x in k,k)
         # ventes par canal, N-1
         await fiche('plat','burger');await c('[data-a=dt4][data-x*=":Statistiques"]');t=await txt(17);ok('ventes : par canal et comparées à l’an dernier','À emporter' in t and 'Site internet' in t and 'sur un an' in t,t)
-        som=await pg.evaluate("[...document.querySelectorAll('#modal .k4[data-k=\"17\"] tbody tr')].map(r=>+r.children[1].textContent.replace(/\\D/g,'')).reduce((a,b)=>a+b)");tot=await pg.evaluate("+document.querySelector('#modal .k4[data-k=\"17\"] .kpi b').textContent.replace(/\\D/g,'')");ok('la somme des canaux = le total',som==tot,[som,tot]);await cap('ventes');await c('#modal .mf [data-a=closeM]')
+        som=await pg.evaluate("[...document.querySelectorAll('#modal .k4:not(.k4mt)[data-k=\"17\"] tbody tr')].map(r=>+r.children[1].textContent.replace(/\\D/g,'')).reduce((a,b)=>a+b)");tot=await pg.evaluate("+document.querySelector('#modal .k4:not(.k4mt)[data-k=\"17\"] .kpi b').textContent.replace(/\\D/g,'')");ok('la somme des canaux = le total',som==tot,[som,tot]);await cap('ventes');await c('#modal .mf [data-a=closeM]')
         # fiche technique importée
         await fiche('fourn','boite');await vers('#modal [data-c=ff4]');await pg.set_input_files('[data-c=ff4]',{'name':'norme.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4'});await pg.wait_for_timeout(100);ok('fiche technique importée : norme OK','norme.pdf' in await txt(14) and await val('Norme')=='NORME OK');await cap('norme')
         # info libre sur une zone
-        await fiche('ing','feta');await vers(dans(10));await pg.click('#modal .k4[data-k="10"] .k4b >> nth=0 >> .k4i');await met(('zi4','Chambre froide'),'Clé au bar');await fiche('ing','burrata');await vers(dans(10));await pg.click('#modal .k4[data-k="10"] .k4b >> nth=0 >> .k4i');ok('info ajoutée à la zone, retrouvée ailleurs',await champ('zi4','Chambre froide')=='Clé au bar')
+        await fiche('ing','feta');await vers(dans(10));await pg.click('#modal .k4:not(.k4mt)[data-k="10"] .k4b >> nth=0 >> .k4i');await met(('zi4','Chambre froide'),'Clé au bar');await fiche('ing','burrata');await vers(dans(10));await pg.click('#modal .k4:not(.k4mt)[data-k="10"] .k4b >> nth=0 >> .k4i');ok('info ajoutée à la zone, retrouvée ailleurs',await champ('zi4','Chambre froide')=='Clé au bar')
         # personnel
         await fiche('perso','lea');n=await val('Modules autorisés');await c('[data-a=dt4][data-x*=":Modules"]');await c('[data-a=stm4][aria-pressed=false]');ok('personnel : module ajouté',await val('Modules autorisés')!=n);await cap('personnel')
         # caractéristiques et tableau
         await fiche('ing','burrata');await c('[data-a=caracNew]');await pg.fill('[data-c=nc][data-x=n]','TYPE d’unite');await pg.press('[data-c=nc][data-x=n]','Tab');await pg.wait_for_timeout(90);await c('[data-a=caracSave]');ok('nom déjà pris : refusé','existe déjà' in await toast());await cap('caracteristique')
         op=await pg.locator('[data-c=nc][data-x=k] option').all_inner_texts();ok('cartes pleines non proposées',not any(o.startswith('Base') for o in op) and any(o.startswith('Colis') for o in op),op)
-        await pg.fill('[data-c=nc][data-x=n]','Origine');await pg.press('[data-c=nc][data-x=n]','Tab');await pg.wait_for_timeout(80);await pg.select_option('[data-c=nc][data-x=k]','3');await pg.wait_for_timeout(80);await c('[data-a=caracSave]');await vers(dans(3));ok('ajoutée dans Colis',await pg.locator('#modal .k4[data-k="3"] .k4b').count()==4)
+        await pg.fill('[data-c=nc][data-x=n]','Origine');await pg.press('[data-c=nc][data-x=n]','Tab');await pg.wait_for_timeout(80);await pg.select_option('[data-c=nc][data-x=k]','3');await pg.wait_for_timeout(80);await c('[data-a=caracSave]');await vers(dans(3));ok('ajoutée dans Colis',await pg.locator('#modal .k4:not(.k4mt)[data-k="3"] .k4b').count()==4)
         await c('#modal .x');await c('[data-a=tab4]');ok('tableau : Origine visible','Origine' in await pg.inner_text('.k4tb'));await cap('tableau');await c('[data-a=carDel]:near(:text("Origine"))');ok('retirée du tableau','retirée' in await toast(),await toast())
+        # nommer et ajouter une carte : partout au même endroit
+        await c('#modal .x');nom=lambda k:pg.inner_text(f'#modal .k4[data-k="{k}"] h3')
+        await fiche('ing','burrata','hygiene');await c('[data-a=nomC][data-x="13"]');await pg.fill('#cnom','Unité');await c('[data-a=cartS]');ok('nom de carte déjà pris : refusé','existe déjà' in await toast())
+        await pg.fill('#cnom','Sécurité client');await cap('renommer');await c('[data-a=cartS]');ok('carte renommée',await nom(13)=='Sécurité client')
+        await c('[data-a=cartN]');await pg.fill('#cnom','Traçabilité');await pg.press('#cnom','Enter');await pg.wait_for_timeout(100);ok('carte ajoutée dans l’onglet','Traçabilité' in await pg.inner_text('#modal .k4s'));await cap('carte-ajoutee')
+        await c('#modal .k4mt:has-text("Traçabilité") [data-a=caracNew]');await pg.fill('[data-c=nc][data-x=n]','Numéro de lot');await pg.press('[data-c=nc][data-x=n]','Tab');await pg.wait_for_timeout(80);await c('[data-a=caracSave]');ok('caractéristique dans la nouvelle carte','Numéro de lot' in await pg.inner_text('#modal .k4s'))
+        await c('[data-a=cartN]');await pg.fill('#cnom','Contrôles');await c('[data-a=cartS]');ok('4 cartes : plus de bouton pour en ajouter',await pg.locator('[data-a=cartN]').count()==0)
+        for t,i in [('fourn','boite'),('plat','burger'),('client','cl0')]:
+            await fiche(t,i,'hygiene');z=await pg.inner_text('#modal .k4s');ok(f'{t} : mêmes cartes, contenu à part',all(n in z for n in ['Sécurité client','Traçabilité','Contrôles']) and 'Numéro de lot' not in z,z)
+        await cap('client-vide');await c('#modal .x');await pg.reload(wait_until='domcontentloaded')
+        if FONT: await pg.add_style_tag(content=open(FONT).read())
+        await fiche('ing','burrata','hygiene');z=await pg.inner_text('#modal .k4s');ok('gardé après rechargement','Sécurité client' in z and 'Numéro de lot' in z,z)
+        await c('#modal .x');await c('[data-a=nav][data-x=fiches]');await c('[data-a=tab4]');ok('tableau : 24 places, 6 onglets',await pg.locator('.k4on').count()==6 and 'Contrôles' in await pg.inner_text('.k4tb'));await cap('tableau2')
         await b.close()
     print('\n'+('tout est bon' if not ko else f'{len(ko)} échec(s) : '+' ; '.join(ko)));sys.exit(1 if ko else 0)
 asyncio.run(main())
