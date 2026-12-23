@@ -27,11 +27,22 @@ Demande de 11 h 12 à 11 h 22, avec CARTE.pdf, Fourniture.pdf et la photo de son
 - [x] Menu, fournisseur, client et fiches créées par le patron au même format, avec les champs qui existaient
 - [ ] Remplacer nos propositions par son texte pour le plat et le menu, quand il l'aura rempli
 
+## Reprise de 12 h, pour coller à ce qu'il voulait
+
+- [x] Une fiche s'ouvre sur toutes ses cartes
+- [x] Les cartes désactivées disparaissent : plus rien en dehors des cartes
+- [x] Noms des caractéristiques repris de ses PDF, dans notre design
+- [x] Fiche technique d'une fourniture : importer un PDF ou une photo
+- [x] Ventes par canal (sur place, site, à emporter) et comparées à l'an dernier (passé : données d'exemple)
+- [x] Périodes « en cours » : semaine, mois, année
+- [x] Personnel et appareils en cartes
+- [x] Info libre dans le (i) d'une zone de stockage
+- [x] Endroits où les allergènes doivent être affichés
+
 ## Choix faits, à valider avec lui
 
 - Sa carte Prix de vente avait 5 caractéristiques : les marges passent dans une carte « TVA et marges »
 - Seuil d'alerte absent de son tableau, nécessaire aux listes de courses : carte « Seuil et comptage »
 - Une livraison entre dans la réserve quand le produit en a une
 - « Prix de vente sur site » compris comme le site internet
-- Comparaison avec l'an dernier : possible après un an de ventes, comparé à la période d'avant en attendant
 - Températures : repères de l'arrêté du 21 décembre 2009, à relire avec le plan d'hygiène

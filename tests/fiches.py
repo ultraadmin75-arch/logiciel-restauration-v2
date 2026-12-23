@@ -3,7 +3,7 @@ import asyncio, os, pathlib, sys
 from playwright.async_api import async_playwright
 FILE=pathlib.Path(__file__).resolve().parent.parent.joinpath('index.html').as_uri()
 W=int(sys.argv[1]) if len(sys.argv)>1 else 1180;H=int(sys.argv[2]) if len(sys.argv)>2 else 820
-SHOT=os.environ.get('CAPTURES');FONT=os.environ.get('POLICES');ko=[]
+SHOT=os.environ.get('CAPTURES');FONT=os.environ.get('POLICES');ko=[];ouvert=[]
 def ok(nom,cond,info=''):
     print(('  ok  ' if cond else 'ÉCHEC ')+nom+('' if cond else f'  → {info}'))
     if not cond: ko.append(nom)
@@ -18,7 +18,7 @@ async def main():
         async def fiche(t,i,tab='all'):
             if await pg.locator('#modal .x').count(): await c('#modal .x')
             await c('[data-a=nav][data-x=fiches]');await c(f'[data-a=ft][data-x={t}]')
-            await pg.click(f'tr.cl[data-x="{t}|{i}"]');await c(f'[data-a=ftab][data-x={tab}]')
+            await pg.click(f'tr.cl[data-x="{t}|{i}"]');await pg.wait_for_timeout(60);ouvert.append(await pg.get_attribute('#modal .fts .on','data-x'));await c(f'[data-a=ftab][data-x={tab}]')
         async def met(x,v,typ='c'):
             s=f'#modal [data-c="{x[0]}"][data-x="{x[1]}"]'
             if typ=='s': await pg.select_option(s,v)
@@ -30,10 +30,11 @@ async def main():
         async def cap(n):
             if SHOT: await pg.evaluate("document.querySelector('#toast').innerHTML=''");await pg.screenshot(path=f'{SHOT}/fiches-{W}-{n}.png')
         # règles générales
-        for t,i in [('ing','coca'),('ing','burrata'),('fourn','boite'),('fourn','vaisselle'),('plat','burger'),('menu','midi'),('fsr','Metro'),('dep','0')]:
+        for t,i in [('ing','coca'),('ing','burrata'),('fourn','boite'),('fourn','vaisselle'),('plat','burger'),('menu','midi'),('fsr','Metro'),('dep','0'),('perso','lea'),('app','caisse1')]:
             await fiche(t,i)
-            r=await pg.evaluate("()=>{const k=[...document.querySelectorAll('#modal .k4')].map(k=>[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent));const a=k.flat();return{max:Math.max(...k.map(x=>x.length)),dbl:a.filter((x,i)=>a.indexOf(x)!==i),hors:[...document.querySelectorAll('#modal .k4s>*')].filter(e=>!e.matches('.k4,.k4z')).length}}")
-            ok(f'{t} {i} : 4 caractéristiques au plus, sans doublon, rien hors des cartes',r['max']<=4 and not r['dbl'] and not r['hors'],r)
+            ok(f'{t} : s’ouvre sur toutes les cartes',ouvert[-1]=='all',ouvert)
+            r=await pg.evaluate("()=>{const k=[...document.querySelectorAll('#modal .k4')].map(k=>[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent));const a=k.flat();return{max:Math.max(...k.map(x=>x.length)),dbl:a.filter((x,i)=>a.indexOf(x)!==i),hors:[...document.querySelectorAll('#modal .k4s>*')].filter(e=>!e.matches('.k4')).length}}")
+            ok(f'{t} {i} : 4 caractéristiques au plus, sans doublon, rien hors des cartes',r['max']<=4 and not [d for d in r['dbl'] if d!='Historique prix achat'] and not r['hors'],r)
         await fiche('fourn','boite');bx0=float((await champ('stk4','boite|stock')).replace(',','.'))
         # i
         await fiche('ing','coca');await c('#modal .k4[data-k="7"] .k4b .k4i');ok('le (i) explique la caractéristique',await pg.locator('.k4n').count()==1);await cap('info')
@@ -41,18 +42,18 @@ async def main():
         await pg.select_option('#modal [data-x="fi~coca|fam"]','__+');await pg.wait_for_timeout(90);await pg.fill('.k4la','Sodas');await pg.press('.k4la','Enter');await pg.wait_for_timeout(120);ok('nouvelle famille ajoutée depuis la liste',await champ('ls4','fi~coca|fam')=='Sodas')
         # colis, unité, portion
         ok('portion désactivée au départ',await carte(5)==0);await c('[data-a=on4][data-x="coca|pon|1"]');ok('« Utilisation en portion » active la carte',await carte(5)==1)
-        await met(('por','coca|t'),'unite','s');ok('portion = unité',(await val('Prix d’une portion')).startswith('0,62'),await val('Prix d’une portion'))
-        await met(('colP','coca'),'15,60');ok('prix du colis : prix unité recalculé',(await val('Prix d’une unité')).startswith('0,65') and '+' in await val('Évolution du prix d’achat'),await val('Prix d’une unité'))
+        await met(('por','coca|t'),'unite','s');ok('portion = unité',(await val('Prix payé pour une portion (€ HT)')).startswith('0,62'),await val('Prix payé pour une portion (€ HT)'))
+        await met(('colP','coca'),'15,60');ok('prix du colis : prix unité recalculé',(await val('Prix payé pour 1 unité (€ HT)')).startswith('0,65') and '+' in await val('Historique prix achat'),await val('Prix payé pour 1 unité (€ HT)'))
         # stock et réserve
         a=float((await champ('stk4','coca|stock')).replace(',','.'));await met(('stk4','coca|stock'),'10');ok('stock actif corrigé, motif gardé','régulation d’inventaire' in await toast(),await toast());ok('la réserve ne bouge pas',await champ('stk4','coca|res')=='24')
         await met(('pr4','coca'),'30');ok('prendre plus que la réserve : refusé','ne contient que' in await toast());await met(('pr4','coca'),'6');ok('prendre 6 : 18 en réserve, 16 en actif',await champ('stk4','coca|res')=='18' and await champ('stk4','coca|stock')=='16')
         await c('[data-a=rz4]');await cap('reserve');await c('[data-a=rzA]');ok('réserve envoyée en actif, retour à la fiche',await champ('stk4','coca|stock')=='34' and await champ('stk4','coca|res')=='0')
         await met(('stk4','coca|res'),'5');await c('[data-a=zer4]');await c('[data-a=zAll][data-x=nsp]');await c('[data-a=zDo]');ok('mise à zéro : revient sur la fiche, réserve intacte',await champ('stk4','coca|stock')=='0' and await champ('stk4','coca|res')=='5')
         # historiques, Accueil
-        await c('[data-a=dt4][data-x^="Historique des pertes"]');ok('historique des pertes : motif visible','Régulation d’inventaire' in await pg.inner_text('#modal .k4[data-k="15"]'));await met(('per4','h'),'dates','s');ok('période libre : deux dates',await pg.locator('[data-c=per4][type=date]').count()==2)
+        await c('[data-a=dt4][data-x*=":Historique des pertes"]');ok('historique des pertes : motif visible','Régulation d’inventaire' in await pg.inner_text('#modal .k4[data-k="15"]'));await met(('per4','h'),'dates','s');ok('période libre : deux dates',await pg.locator('[data-c=per4][type=date]').count()==2)
         await c('#modal .k4[data-k="15"] [data-a=pin4]');await cap('historique')
         # prix par canal
-        await c('[data-a=on4][data-x="p:coca|pu|0"]');await met(('pv4','p:coca|pve'),'3,50');await c('[data-a=dt4][data-x^="Tous les prix"]');t=await pg.inner_text('#modal .k4[data-k="18"]');ok('marges par canal, TVA 5,5 % à emporter','5,5 %' in t and '3,50' in t and '10 %' in t,t);await cap('marges')
+        await c('[data-a=on4][data-x="p:coca|pu|0"]');await met(('pv4','p:coca|pve'),'3,50');await c('[data-a=dt4][data-x*=":Tous les prix"]');t=await pg.inner_text('#modal .k4[data-k="18"]');ok('marges par canal, TVA 5,5 % à emporter','5,5 %' in t and '3,50' in t and '10 %' in t,t);await cap('marges')
         await met(('pv4','p:coca|pve'),'0,50');ok('prix anormal signalé','vendu à perte' in await pg.inner_text('#modal .k4[data-k="8"]'));await met(('pv4','p:coca|pve'),'3,50')
         await c('#modal .x');await c('[data-a=nav][data-x=home]');ok('historique affiché sur l’Accueil',await pg.locator('.wgrid [data-a=pin4]').count()==1)
         # vente à la caisse, stock pris dans la réserve
@@ -65,7 +66,7 @@ async def main():
                 if await pg.locator(s+' >> visible=true').count(): await c(s)
             if not await pg.locator('[data-a=nav][data-x=fiches] >> visible=true').count(): await pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='nav';b.dataset.x='fiches';document.querySelector('#app').append(b);b.click()})()")
         await sortir();await fiche('ing','coca');ok('vente : stock actif négatif, la réserve baisse toute seule',await champ('stk4','coca|stock')=='0' and await champ('stk4','coca|res')=='4',[await champ('stk4','coca|stock'),await champ('stk4','coca|res')])
-        await fiche('fourn','boite');bx=await champ('stk4','boite|stock');ok('à emporter : une boîte décomptée',float(bx.replace(',','.'))==bx0-1,[bx0,bx]);ok('norme OK',await val('Norme')=='OK');await met(('fi','boite|fch'),'');ok('sans fiche technique : PAS OK',await val('Norme')=='PAS OK');await cap('fourniture')
+        await fiche('fourn','boite');bx=await champ('stk4','boite|stock');ok('à emporter : une boîte décomptée',float(bx.replace(',','.'))==bx0-1,[bx0,bx]);ok('norme OK',await val('Norme')=='NORME OK');await met(('fi','boite|fch'),'');ok('sans fiche technique : PAS OK',await val('Norme')=='NORME PAS OK');await cap('fourniture')
         await met(('fi','boite|tu'),'interne','s');ok('pour l’interne : ventes et listes désactivées',not(await carte(7) or await carte(8) or await carte(16) or await carte(17)));await met(('fi','boite|tu'),'vente','s')
         await c('#modal .x');await c('[data-a=nav][data-x=home]');ok('alerte norme sur l’Accueil','norme' in (await pg.inner_text('#app')).lower())
         # ingrédient vendu tel quel
@@ -77,8 +78,21 @@ async def main():
         await fiche('plat','burger','carte');await c('[data-a=edAdd]');ok('recette : une ligne de plus','9 produits' in await val('Recette'));await c('[data-a=edSave]')
         # menu
         await fiche('menu','midi');n=await val('Plats du menu');await c('[data-a=mpl4][aria-pressed=false]');ok('menu : un plat ajouté',await val('Plats du menu')!=n);await cap('menu');await c('[data-a=mSave]')
+        # noms : mot pour mot ceux de l'associé
+        LU={'ing':[['Nom de l’ingrédient','Famille de l’ingrédient','Fournisseur ingrédient','Produit alimentaire'],['Type d’ingrédient','Type de forme à l’achat','Type de conservation','Degré d’alcool (%)'],['Quantité dans un colis','Colis en','Prix moyen payé pour 1 colis (€ HT)'],['Quantité dans une unité','Unité en','Utilisation en portion','Prix payé pour 1 unité (€ HT)'],['Prix payé pour ce colis (€ HT)','TVA à l’achat (%)','Historique prix achat','Valeur totale du stock actuel (€ HT)'],['Indépendante','Additionnelle','À emporter','Consommation différée'],['Prix unique','Prix de vente sur place (borne)','Prix de vente sur site','Prix de vente à emporter'],['Stock actif réel','Mise à zéro stock actif','Option stockage réserve','Stock réserve théorique'],['Allergènes','DLC interne','DLC externe','Affichage obligatoire pour client'],['Cuisson de l’ingrédient','Rappel des règles T°C de cuisson et/ou conservation'],['Période historique','Historique prix achat','Historique des entrées de stock','Historique des pertes'],['Liste des plats utilisant cet ingrédient','Liste des menus utilisant cet ingrédient'],['Période de vente','Statistiques de ventes de cet ingrédient']]}
+        await fiche('ing','biere');k=await pg.evaluate("[...document.querySelectorAll('#modal .k4')].map(k=>[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent))")
+        for x in LU['ing']: ok('carte « '+x[0]+' » conforme',x in k,k)
+        # ventes par canal, N-1
+        await fiche('plat','burger');await c('[data-a=dt4][data-x*=":Statistiques"]');t=await pg.inner_text('#modal .k4[data-k="17"]');ok('ventes : par canal et comparées à l’an dernier','À emporter' in t and 'Site internet' in t and 'sur un an' in t,t)
+        som=await pg.evaluate("[...document.querySelectorAll('#modal .k4[data-k=\"17\"] tbody tr')].map(r=>+r.children[1].textContent.replace(/\\D/g,'')).reduce((a,b)=>a+b)");tot=await pg.evaluate("+document.querySelector('#modal .k4[data-k=\"17\"] .kpi b').textContent.replace(/\\D/g,'')");ok('la somme des canaux = le total',som==tot,[som,tot]);await cap('ventes');await c('#modal .mf [data-a=closeM]')
+        # fiche technique importée
+        await fiche('fourn','boite');await pg.set_input_files('[data-c=ff4]',{'name':'norme.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4'});await pg.wait_for_timeout(100);ok('fiche technique importée : norme OK','norme.pdf' in await pg.inner_text('#modal .k4[data-k="14"]') and await val('Norme')=='NORME OK');await cap('norme')
+        # info libre sur une zone
+        await fiche('ing','feta');await pg.click('#modal .k4[data-k="10"] .k4b >> nth=0 >> .k4i');await met(('zi4','Chambre froide'),'Clé au bar');await fiche('ing','burrata');await pg.click('#modal .k4[data-k="10"] .k4b >> nth=0 >> .k4i');ok('info ajoutée à la zone, retrouvée ailleurs',await champ('zi4','Chambre froide')=='Clé au bar')
+        # personnel
+        await fiche('perso','lea');n=await val('Modules autorisés');await c('[data-a=dt4][data-x*=":Modules"]');await c('[data-a=stm4][aria-pressed=false]');ok('personnel : module ajouté',await val('Modules autorisés')!=n);await cap('personnel')
         # caractéristiques et tableau
-        await fiche('ing','burrata');await c('[data-a=caracNew]');await pg.fill('[data-c=nc][data-x=n]','famille');await pg.press('[data-c=nc][data-x=n]','Tab');await pg.wait_for_timeout(90);await c('[data-a=caracSave]');ok('nom déjà pris : refusé','existe déjà' in await toast());await cap('caracteristique')
+        await fiche('ing','burrata');await c('[data-a=caracNew]');await pg.fill('[data-c=nc][data-x=n]','TYPE d’unite');await pg.press('[data-c=nc][data-x=n]','Tab');await pg.wait_for_timeout(90);await c('[data-a=caracSave]');ok('nom déjà pris : refusé','existe déjà' in await toast());await cap('caracteristique')
         op=await pg.locator('[data-c=nc][data-x=k] option').all_inner_texts();ok('cartes pleines non proposées',not any(o.startswith('Base') for o in op) and any(o.startswith('Colis') for o in op),op)
         await pg.fill('[data-c=nc][data-x=n]','Origine');await pg.press('[data-c=nc][data-x=n]','Tab');await pg.wait_for_timeout(80);await pg.select_option('[data-c=nc][data-x=k]','3');await pg.wait_for_timeout(80);await c('[data-a=caracSave]');ok('ajoutée dans Colis',await pg.locator('#modal .k4[data-k="3"] .k4b').count()==4)
         await c('#modal .x');await c('[data-a=tab4]');ok('tableau : Origine visible','Origine' in await pg.inner_text('.k4tb'));await cap('tableau');await c('[data-a=carDel]:near(:text("Origine"))');ok('retirée du tableau','retirée' in await toast(),await toast())
