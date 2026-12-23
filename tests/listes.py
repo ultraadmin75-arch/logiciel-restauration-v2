@@ -54,7 +54,7 @@ async def main():
         # ajouter
         await c('[data-a=lNa]');await pg.fill('#lnom','Basilic frais');await cap('ajouter');await c('[data-a=lNow]');z=await ids();ok('ajout immédiat en bas de liste',len(z)==14,z);ok('signalé « Fiche incomplète »',await vis('.nm .inc')==1);await cap('ajoute')
         await c('[data-a=lNa]');await pg.fill('#lnom','tomates anciennes');await pg.press('#lnom','Enter');await pg.wait_for_timeout(80);ok('un produit connu arrive avec sa fiche',(await ids())[-1]=='tomate' and await vis('.nm .inc')==1,await ids())
-        await c('[data-a=lNa]');await pg.fill('#lnom','Serviettes cocktail');await c('[data-a=lFic]');ok('nouvelle fiche : ouverte sur toutes les infos',await vis('#modal .fts .on')==1 and 'Toutes' in await pg.inner_text('#modal .fts .on'));ok('fiche : infos manquantes listées',await vis('#modal .incb')==1);await cap('fiche');await c('[data-a=closeM]')
+        await c('[data-a=lNa]');await pg.fill('#lnom','Serviettes cocktail');await c('[data-a=lFic]');ok('nouvelle fiche : ouverte sur l’onglet Info',await vis('#modal .fts .on')==1 and 'Info' in await pg.inner_text('#modal .fts .on'));ok('fiche : infos manquantes listées',await vis('#modal .incb')==1);await cap('fiche');await c('[data-a=closeM]')
         await c('[data-a=lDx][data-x="p|tomate"]')
         # enregistrer avec un nom
         ordre=await ids();await pg.fill('#ldnom','Test du mardi');await c('[data-a=ldSave]');ok('liste enregistrée',"L’appli garde cet ordre" in await toast(),await toast())
