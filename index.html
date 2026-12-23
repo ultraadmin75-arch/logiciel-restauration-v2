@@ -1048,7 +1048,7 @@ const SUGG={Boissons:['Degré d’alcool (%)','Volume (cl)','Consigne'],Crèmeri
 function fctx(){return S.ui.mode!=='admin'?S.ui.dmod:(S.ui.tab==='modules'?S.ui.mod:null)}
 function limited(){if(S.ui.mode==='admin')return false;return!['Patron','Manager'].includes(cur().role)}
 /* onglets des fiches, les mêmes partout dans la Base. Numéros = cartes. 4 cartes au plus par onglet ; une carte a le même nom et la même place dans tous les types de fiche, seul son contenu change */
-const OT=[['info','Info','',[1,2,19,23]],['format','Format','',[3,4,5,22]],['prix','Prix','carte',[6,7,8,15]],['stock','Stock','achats',[9,10,11,12]],['hygiene','Hygiène','cuisine',[13,14]],['stat','Statistiques','finance',[16,17,18]]];
+const OT=[['info','Info','',[1,2,19,23]],['format','Format','',[3,4,5,22]],['prix','Prix','carte',[6,18,7,8]],['stock','Stock','achats',[9,10,11,12]],['hygiene','Hygiène','cuisine',[13,14]],['stat','Statistiques','finance',[16,17,15]]];
 const OMOD={achats:'stock',cuisine:'hygiene',carte:'prix',caisse:'prix',fidelite:'stat',finance:'stat'};
 const ontC=o=>[...o[3],...S.xc.filter(c=>c.o===o[0]).map(c=>c.k)];
 const ontK=(o,t)=>ontC(o).filter(k=>{if(!limited())return true;const m=ct4(k)[1];return (m.includes('base')||m.includes(S.ui.dmod))&&ch4(t,k).length});

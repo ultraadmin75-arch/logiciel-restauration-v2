@@ -58,7 +58,7 @@ async def main():
                 r=await pg.evaluate("()=>{const k=[...document.querySelectorAll('#modal .k4')].map(k=>[k.dataset.k,[...k.querySelectorAll('.k4l')].map(l=>l.firstChild.textContent)]);return{k,hors:[...document.querySelectorAll('#modal .k4s>*')].filter(e=>!e.matches('.k4,.k4ad')).length}}")
                 vus[k]=[x[0] for x in r['k']]
                 if len(r['k'])>4 or r['hors'] or any(len(x[1])>4 for x in r['k']): ok(f'{t}/{k} : 4 au plus, rien hors des cartes',False,r)
-            ok(f'{t} {i} : mêmes cartes, mêmes places, 4 par onglet au plus',vus=={'info':['1','2','19','23'],'format':['3','4','5','22'],'prix':['6','7','8','15'],'stock':['9','10','11','12'],'hygiene':['13','14'],'stat':['16','17','18']},vus)
+            ok(f'{t} {i} : mêmes cartes, mêmes places, 4 par onglet au plus',vus=={'info':['1','2','19','23'],'format':['3','4','5','22'],'prix':['6','18','7','8'],'stock':['9','10','11','12'],'hygiene':['13','14'],'stat':['16','17','15']},vus)
             ok(f'{t} {i} : plus de ligne « écrans qui utilisent »','crans qui' not in await pg.inner_text('body'))
         await fiche('fourn','boite');bx0=float((await champ('stk4','boite|stock')).replace(',','.'))
         # i
