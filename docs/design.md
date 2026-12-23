@@ -55,3 +55,7 @@ Une ligne par produit : flèches, nom, croix, stock, colis, prix. Pas de titre d
 ## Dans le code
 
 Le design est dans le dernier bloc `<style>` de `index.html`. `carte.html` garde l'ancien style.
+
+## Fiches en cartes (23 décembre 2026)
+
+Toutes les fiches sont dessinées à partir d'une seule table, `F4` (type de fiche × carte), dans `index.html`. Une carte = une ligne de 4 cases au plus, 2 par rangée sur téléphone. Case blanche = à remplir, case grise = calculée. Les détails (tables, choix multiples) se déplient dans la carte. Les onglets des modules filtrent les cartes. Pour ajouter une carte ou une caractéristique, modifier `CT`, `CO` et `F4` : la fiche et le « Tableau des cartes » suivent.
