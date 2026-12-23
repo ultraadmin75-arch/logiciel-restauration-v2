@@ -18,3 +18,9 @@ Chemin : Base › Type de fiche › Fiche › Onglet › Carte › Caractéristi
 - Stock : Stock actif, Zone du stock actif, Réserve, Zone de la réserve
 - Hygiène : Allergènes et DLC, Utilisation en cuisine, 2 places libres
 - Statistiques : Listes, Ventes, TVA et marges, 1 place libre
+
+## Retour de 13 h 12 : paramétrer une carte
+
+- [x] Ajouter une caractéristique directement depuis les réglages de la carte, pour chaque type de fiche
+- [x] Coche « Modifiable par l'utilisateur » ; sans elle, la case est grise et donnée par l'appli
+- [x] Information (i) facultative, sur la caractéristique et sur la carte : vide, elle ne s'affiche pas

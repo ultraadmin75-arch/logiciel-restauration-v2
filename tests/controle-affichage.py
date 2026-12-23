@@ -67,6 +67,7 @@ async def main():
              ('fiche ventes et marges dépliées',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ft][data-x=plat]'),('c','tr.cl[data-x="plat|burger"]'),('c','[data-a=ftab][data-x=stat]'),('c','[data-a=dt4][data-x*=":Tous les prix"]')]),
              ('modale réserve à zéro',[('c','[data-a=nav][data-x=fiches]'),('c','tr.cl[data-x="ing|coca"]'),('c','[data-a=ftab][data-x=stock]'),('c','[data-a=rz4]')]),
              ('modale ajouter une carte',[('c','[data-a=nav][data-x=fiches]'),('c','tr.cl[data-a=fiche]'),('c','[data-a=ftab][data-x=hygiene]'),('c','[data-a=cartN]')]),
+             ('modale paramétrer une carte',[('c','[data-a=nav][data-x=fiches]'),('c','tr.cl[data-a=fiche]'),('c','[data-a=ftab][data-x=hygiene]'),('c','[data-a=nomC][data-x="14"]'),('c','[data-a=caF][data-x="1"]')]),
              ('modale renommer une carte',[('c','[data-a=nav][data-x=fiches]'),('c','tr.cl[data-a=fiche]'),('c','[data-a=nomC]')]),
              ('modale paramétrage',[('c','[data-a=nav][data-x=fiches]'),('c','[data-a=ftParam]')]),
              ('modale réclamation',[('c','[data-a=nav][data-x=home]'),('c','[data-a=reclMail]')]),
