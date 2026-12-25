@@ -7,7 +7,7 @@
 - [x] 6. Onglet Litige, quatre cartes (caractéristiques à venir)
 - [x] 7, 8. Menu, Prix : TVA plat par plat, tableaux min et max, type de vente, promotion (prix fixe, réduction, pourcentage, offre)
 - [x] 9, 10. Menu, Info : trois conditions renommées, tableau des familles, « Promotion appliquée aujourd'hui »
-- [ ] 11. Menu, carte Base, caractéristique 4 : l'associé doit dire ce qu'elle contient
+- [ ] 11. Menu, carte Base, caractéristique 4 : la case « à préciser » est en place ; l'associé doit dire ce qu'elle contient
 - [x] 12 à 19. Fournisseur : Info, Approvisionnement, Prix, Stock actif, zone et contraintes de livraison (réglées dans Achats, Réglages)
 - [x] 20. Fournisseur : Stock réserve, approvisionnement direct
 - [x] 21 à 25. Fournisseur : hygiène, listes, historiques, performance, comparaison
@@ -23,3 +23,12 @@
 - Archiver efface l'historique de la fiche, mais les totaux de caisse et d'achats ne changent pas
 - Import : fichier CSV pour ingrédients et fournitures, « Bientôt disponible » ailleurs
 - Un an de commandes passées par fournisseur : données d'exemple
+
+## Deuxième passage, ligne par ligne
+
+- Noms remis comme dans son texte (Stock Réserve, Zone du stock réserve, Performance & Fiabilité, Objectif SLA / Note cible, Comparaison…)
+- Préparations visibles aussi dans Base, Ingrédients (famille Préparations)
+- Archives : Oui / Non dans la bibliothèque
+- Pas de livraison : les cartes suivantes de l'onglet Format se désactivent aussi ; rappel du minimum et du maximum dans les plannings
+- Liste de tous les produits à PVC dans Statistiques
+- Quantités reçues mois par mois ; notes dans l'historique des litiges, non modifiables une fois ajoutées
