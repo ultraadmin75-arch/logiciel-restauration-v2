@@ -58,4 +58,6 @@ Le design est dans le dernier bloc `<style>` de `index.html`. `carte.html` garde
 
 ## Fiches en cartes (23 décembre 2026)
 
-Toutes les fiches sont dessinées à partir d'une seule table, `F4` (type de fiche × carte), dans `index.html`. Une carte = une ligne de 4 cases au plus, 2 par rangée sur téléphone. Case blanche = à remplir, case grise = calculée. Les détails (tables, choix multiples) se déplient dans la carte. Les mêmes onglets partout (Info, Composition, Format, Prix, Stock, Hygiène, Statistiques) rangent les cartes : table `OT`. Pour ajouter une carte ou une caractéristique, modifier `CT`, `CO` et `F4` : la fiche et le « Tableau des cartes » suivent.
+Toutes les fiches sont dessinées à partir d'une seule table, `F4` (type de fiche × carte), dans `index.html`. Une carte = une ligne de 4 cases au plus, 2 par rangée sur téléphone. Case blanche = à remplir, case grise = calculée. Les détails (tables, choix multiples) se déplient dans la carte. Les mêmes onglets partout (Info, Composition, Format, Prix, Stock actif, Stock réserve, Hygiène, Statistiques, Litige) rangent les cartes : table `OT`. Pour ajouter une carte ou une caractéristique, modifier `CT`, `CO` et `F4` : la fiche et le « Tableau des cartes » suivent.
+
+Une caractéristique « Désactivé » reste à sa place, en pointillés, avec la raison dessous. Supprimer une fiche passe toujours par la carte Archive (onglet Info). « Créer une fiche » ouvre toujours les quatre mêmes choix.
